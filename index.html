@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>심플 영어 타자 연습</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 35px 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            width: 680px;
+            max-width: 92%;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 26px;
+        }
+        .mode-selector {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+        .mode-btn {
+            padding: 8px 16px;
+            border: 2px solid #4a90e2;
+            background-color: white;
+            color: #4a90e2;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .mode-btn.active, .mode-btn:hover {
+            background-color: #4a90e2;
+            color: white;
+        }
+
+        /* 슬라이드 토글 스위치 영역 */
+        .advance-controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 24px;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+        .switch-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+        .switch-status {
+            min-width: 28px;
+            text-align: left;
+            font-size: 13px;
+            color: #888;
+        }
+        .switch-status.on {
+            color: #4a90e2;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: 0.25s;
+            border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.25s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .switch input:checked + .slider {
+            background-color: #4a90e2;
+        }
+        .switch input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 16px;
+            color: #555;
+        }
+        .stats span strong {
+            color: #222;
+            font-size: 20px;
+        }
+        .quote-display {
+            font-size: 24px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: #fafafa;
+            border: 1px solid #e1e4e8;
+            border-radius: 10px;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            letter-spacing: 0.5px;
+            user-select: none;
+        }
+        .quote-display.alphabet-mode {
+            font-size: 48px;
+            font-weight: bold;
+        }
+        .correct {
+            color: #2ecc71;
+        }
+        .incorrect {
+            color: #e74c3c;
+            background-color: #fadbd8;
+            border-radius: 3px;
+        }
+        .current {
+            border-bottom: 2px solid #4a90e2;
+        }
+        .quote-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 20px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+            text-align: center;
+        }
+        .quote-input:focus {
+            border-color: #4a90e2;
+        }
+        .hint {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #777;
+        }
+        .restart-btn {
+            margin-top: 16px;
+            padding: 10px 25px;
+            font-size: 16px;
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .restart-btn:hover {
+            background-color: #555;
+        }
+    </style>
+</head>
+<body>
+
+  <!-- 최상단 고정 메뉴바 시작 -->
+  <style>
+    .top-menu-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 9999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      background-color: #1e293b;
+      padding: 12px 20px;
+      box-sizing: border-box;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .top-menu-bar a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: bold;
+      padding: 8px 18px;
+      border-radius: 8px;
+      transition: background-color 0.2s;
+    }
+    .top-menu-bar a:hover { background-color: #334155; }
+    .top-menu-bar a.active { background-color: #3b82f6; color: #ffffff; }
+  </style>
+
+  <nav class="top-menu-bar">
+    <a href="index2.html">📖 한자단어장</a>
+    <a href="index.html" class="active">⌨ 영어타자연습</a>
+  </nav>
+  <!-- 최상단 고정 메뉴바 끝 -->
+
+<div class="container">
+    <h1>⌨️ 영어 타자 연습</h1>
+    
+    <div class="mode-selector">
+        <button class="mode-btn active" onclick="setMode('lowercase', this)">소문자 연습</button>
+        <button class="mode-btn" onclick="setMode('uppercase', this)">대문자 연습</button>
+        <button class="mode-btn" onclick="setMode('words', this)">단어 연습</button>
+        <button class="mode-btn" onclick="setMode('sentences', this)">문장 연습</button>
+    </div>
+
+    <div class="advance-controls">
+        <div class="switch-item">
+            <span>자동 넘김</span>
+            <label class="switch" aria-label="자동 넘김">
+                <input type="checkbox" id="autoAdvanceToggle">
+                <span class="slider"></span>
+            </label>
+            <span class="switch-status" id="autoStatus">OFF</span>
+        </div>
+
+        <div class="switch-item">
+            <span>엔터 넘김</span>
+            <label class="switch" aria-label="엔터 넘김">
+                <input type="checkbox" id="enterAdvanceToggle" checked>
+                <span class="slider"></span>
+            </label>
+            <span class="switch-status on" id="enterStatus">ON</span>
+        </div>
+    </div>
+
+    <div class="stats">
+        <span>타수(CPM): <strong id="cpm">0</strong></span>
+        <span>WPM: <strong id="wpm">0</strong></span>
+        <span>정확도: <strong id="accuracy">100</strong>%</span>
+    </div>
+
+    <div class="quote-display alphabet-mode" id="quoteDisplay"></div>
+    
+    <input type="text" class="quote-input" id="quoteInput" autocomplete="off" autofocus>
+    <div class="hint" id="hintText">입력 후 <strong>Enter</strong> 키를 누르면 다음 문제로 넘어갑니다.</div>
+    
+    <button class="restart-btn" onclick="resetPractice()">초기화 / 다음 문제</button>
+</div>
+
+<script>
+    const lowercaseList = "abcdefghijklmnopqrstuvwxyz".split('');
+    const uppercaseList = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
+
+    const words = [
+        "apple", "banana", "computer", "keyboard", "developer", "internet", "language", "practice",
+        "challenge", "success", "adventure", "knowledge", "freedom", "happiness", "universe",
+        "mountain", "ocean", "journey", "harmony", "creativity", "future", "science", "history",
+        "education", "technology", "elephant", "butterfly", "sunshine", "chocolate", "astronaut"
+    ];
+
+    const sentences = [
+        "Practice makes perfect.",
+        "The early bird catches the worm.",
+        "Actions speak louder than words.",
+        "Every cloud has a silver lining.",
+        "Where there is a will, there is a way.",
+        "Time and tide wait for no man.",
+        "A journey of a thousand miles begins with a single step.",
+        "Knowledge is power.",
+        "Better late than never.",
+        "Honesty is the best policy."
+    ];
+
+    let currentMode = 'lowercase';
+    let startTime = null;
+    let currentText = '';
+
+    let alphaTotalTyped = 0;
+    let alphaCorrectChars = 0;
+
+    const quoteDisplayElement = document.getElementById('quoteDisplay');
+    const quoteInputElement = document.getElementById('quoteInput');
+    const cpmElement = document.getElementById('cpm');
+    const wpmElement = document.getElementById('wpm');
+    const accuracyElement = document.getElementById('accuracy');
+
+    const autoToggle = document.getElementById('autoAdvanceToggle');
+    const enterToggle = document.getElementById('enterAdvanceToggle');
+    const autoStatus = document.getElementById('autoStatus');
+    const enterStatus = document.getElementById('enterStatus');
+    const hintText = document.getElementById('hintText');
+
+    function syncAdvanceSwitches(changedSource) {
+        if (changedSource === 'auto') {
+            if (autoToggle.checked) {
+                enterToggle.checked = false;
+            } else if (!enterToggle.checked) {
+                // 둘 다 꺼지지 않도록 기본 엔터 넘김 유지
+                enterToggle.checked = true;
+            }
+        } else if (changedSource === 'enter') {
+            if (enterToggle.checked) {
+                autoToggle.checked = false;
+            } else if (!autoToggle.checked) {
+                autoToggle.checked = true;
+            }
+        }
+
+        autoStatus.textContent = autoToggle.checked ? 'ON' : 'OFF';
+        autoStatus.classList.toggle('on', autoToggle.checked);
+
+        enterStatus.textContent = enterToggle.checked ? 'ON' : 'OFF';
+        enterStatus.classList.toggle('on', enterToggle.checked);
+
+        if (autoToggle.checked) {
+            hintText.innerHTML = '정답을 입력하면 <strong>자동으로</strong> 다음 문제로 넘어갑니다.';
+        } else {
+            hintText.innerHTML = '입력 후 <strong>Enter</strong> 키를 눌러야 다음 문제로 넘어갑니다.';
+        }
+        quoteInputElement.focus();
+    }
+
+    autoToggle.addEventListener('change', () => syncAdvanceSwitches('auto'));
+    enterToggle.addEventListener('change', () => syncAdvanceSwitches('enter'));
+
+    function isAlphabetMode(mode) {
+        return mode === 'lowercase' || mode === 'uppercase';
+    }
+
+    function setMode(mode, btnElement) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        if (isAlphabetMode(mode)) {
+            quoteDisplayElement.classList.add('alphabet-mode');
+        } else {
+            quoteDisplayElement.classList.remove('alphabet-mode');
+        }
+
+        resetPractice();
+    }
+
+    function resetPractice() {
+        startTime = null;
+        alphaTotalTyped = 0;
+        alphaCorrectChars = 0;
+        cpmElement.innerText = '0';
+        wpmElement.innerText = '0';
+        accuracyElement.innerText = '100';
+        renderNewQuote();
+    }
+
+    function getRandomQuote() {
+        let list;
+        if (currentMode === 'lowercase') list = lowercaseList;
+        else if (currentMode === 'uppercase') list = uppercaseList;
+        else if (currentMode === 'words') list = words;
+        else list = sentences;
+
+        let nextText = list[Math.floor(Math.random() * list.length)];
+        while (nextText === currentText && list.length > 1) {
+            nextText = list[Math.floor(Math.random() * list.length)];
+        }
+        return nextText;
+    }
+
+    function renderNewQuote() {
+        currentText = getRandomQuote();
+        quoteDisplayElement.innerHTML = '';
+        
+        currentText.split('').forEach((character, index) => {
+            const characterSpan = document.createElement('span');
+            characterSpan.innerText = character === ' ' ? '\u00A0' : character;
+            if (index === 0) characterSpan.classList.add('current');
+            quoteDisplayElement.appendChild(characterSpan);
+        });
+
+        quoteInputElement.value = '';
+        
+        if (!isAlphabetMode(currentMode)) {
+            startTime = null;
+        }
+        quoteInputElement.focus();
+    }
+
+    quoteInputElement.addEventListener('input', () => {
+        if (!startTime) {
+            startTime = new Date();
+        }
+
+        if (isAlphabetMode(currentMode)) {
+            const rawValue = quoteInputElement.value;
+            const span = quoteDisplayElement.querySelector('span');
+            if (rawValue.length === 0) {
+                span.classList.remove('correct', 'incorrect');
+                span.classList.add('current');
+                return;
+            }
+
+            const typedChar = rawValue[rawValue.length - 1];
+
+            if (typedChar === currentText) {
+                span.classList.remove('current', 'incorrect');
+                span.classList.add('correct');
+
+                if (autoToggle.checked) {
+                    alphaTotalTyped++;
+                    alphaCorrectChars++;
+                    updateStats(alphaCorrectChars, alphaTotalTyped);
+                    setTimeout(() => {
+                        renderNewQuote();
+                    }, 120);
+                }
+            } else {
+                span.classList.remove('current', 'correct');
+                span.classList.add('incorrect');
+            }
+            return;
+        }
+
+        const arrayQuote = quoteDisplayElement.querySelectorAll('span');
+        const arrayValue = quoteInputElement.value.split('');
+
+        let correctChars = 0;
+        let totalTyped = arrayValue.length;
+
+        arrayQuote.forEach((characterSpan, index) => {
+            const character = arrayValue[index];
+            characterSpan.classList.remove('current');
+
+            if (character == null) {
+                characterSpan.classList.remove('correct');
+                characterSpan.classList.remove('incorrect');
+                if (index === arrayValue.length) {
+                    characterSpan.classList.add('current');
+                }
+            } else if (character === currentText[index]) {
+                characterSpan.classList.add('correct');
+                characterSpan.classList.remove('incorrect');
+                correctChars++;
+            } else {
+                characterSpan.classList.remove('correct');
+                characterSpan.classList.add('incorrect');
+            }
+        });
+
+        updateStats(correctChars, totalTyped);
+
+        if (autoToggle.checked && quoteInputElement.value === currentText) {
+            setTimeout(() => {
+                renderNewQuote();
+            }, 200);
+        }
+    });
+
+    quoteInputElement.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+
+            if (!enterToggle.checked) {
+                return;
+            }
+
+            if (!startTime) {
+                startTime = new Date();
+            }
+
+            if (isAlphabetMode(currentMode)) {
+                const rawValue = quoteInputElement.value;
+                if (rawValue.length === 0) return;
+
+                const typedChar = rawValue[rawValue.length - 1];
+                alphaTotalTyped++;
+                if (typedChar === currentText) {
+                    alphaCorrectChars++;
+                }
+                updateStats(alphaCorrectChars, alphaTotalTyped);
+                renderNewQuote();
+                return;
+            }
+
+            const arrayValue = quoteInputElement.value.split('');
+            let correctChars = 0;
+            arrayValue.forEach((char, idx) => {
+                if (char === currentText[idx]) correctChars++;
+            });
+            updateStats(correctChars, arrayValue.length);
+            renderNewQuote();
+        }
+    });
+
+    function updateStats(correct, total) {
+        if (total > 0) {
+            const accuracy = Math.round((correct / total) * 100);
+            accuracyElement.innerText = accuracy;
+        } else {
+            accuracyElement.innerText = '100';
+        }
+
+        const timeElapsed = (new Date() - startTime) / 1000 / 60;
+        if (timeElapsed > 0 && correct > 0) {
+            const cpm = Math.round(correct / timeElapsed);
+            const wpm = Math.round((correct / 5) / timeElapsed);
+            cpmElement.innerText = cpm;
+            wpmElement.innerText = wpm;
+        }
+    }
+
+    syncAdvanceSwitches('enter');
+    resetPractice();
+</script>
+
+</body>
+</html>
